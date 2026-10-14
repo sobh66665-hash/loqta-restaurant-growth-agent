@@ -46,6 +46,8 @@ Only the founder can approve the proposal. Approval of one version does not appr
 - `config/target-areas.md` — initial geographic focus
 - `data/lead-schema.md` — lead fields, evidence standards, and qualification score
 - `outreach/templates.md` — Arabic and English draft messages; not pre-approved
+- `inbound/response-handling-playbook.md` — response classification, reply drafting, escalations, and approval gate
+- `inbound/response-log-schema.md` — structured fields for tracking inbound replies and outcomes
 - `approval/approval-policy.md` — mandatory human approval and contact safeguards
 - `automation/roadmap.md` — staged implementation plan
 
