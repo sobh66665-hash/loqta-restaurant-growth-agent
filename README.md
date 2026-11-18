@@ -72,3 +72,19 @@ Prioritize verified, relevant leads rather than raw volume:
 
 ## Current scope limitation
 This repository defines the operating approach and documentation. It does **not**, by itself, create a running agent, perform continuous background research, or connect to an email/WhatsApp sending system. Any future automation must be configured, tested, monitored, and kept behind the founder approval gate.
+
+
+---
+
+# Shared Search Engine — Restaurant & Fashion
+
+This repository now also contains the shared, **research-data processing layer** for Loqta restaurant and fashion prospects. The two sectors remain logically separated and retain their own qualification rules and source data.
+
+## Shared engine
+- `data/leads/restaurant.csv` — restaurant-sector input (schema only until verified records are migrated deliberately).
+- `data/leads/fashion.csv` — preserved fashion input copied from the former fashion lead agent.
+- `scripts/build_shared_lead_report.py` — validates, normalizes, and combines both sector inputs into one report while deduplicating only within each sector at branch level.
+- `tests/test_shared_lead_report.py` — tests sector isolation and branch-level deduplication.
+- `docs/SHARED_SEARCH_ENGINE.md` — operating boundaries and field mapping.
+
+**Important:** This is a shared data-processing and reporting engine, not an autonomous web-discovery service. It does not verify that a business has surplus food, does not contact businesses, and does not send messages. Records retain their source and checked date; unknown fields remain blank. The fashion source repository remains unchanged as a rollback/reference copy.

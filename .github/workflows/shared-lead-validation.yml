@@ -1,0 +1,27 @@
+name: Loqta Shared Lead Validation
+
+on:
+  pull_request:
+    paths:
+      - "scripts/build_shared_lead_report.py"
+      - "tests/**"
+      - "data/leads/**"
+      - ".github/workflows/shared-lead-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check openpyxl
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/build_shared_lead_report.py
+      - name: Verify report exists
+        run: test -n "$(find reports -maxdepth 1 -type f -name '*.xlsx' -print -quit)"
