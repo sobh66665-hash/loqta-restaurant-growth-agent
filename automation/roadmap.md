@@ -49,3 +49,22 @@ Do not optimize for message volume alone. Quality, relevance, truthful claims, a
 
 ## Technical boundary
 This repository documents the workflow; it does not itself create a running AI agent or connect to a sending channel. Any later automation needs explicit tool access, testing, monitoring, and a separate approval gate.
+
+
+## Data quality and qualification gates
+
+Use a consistent lifecycle for each record: `discovered` → `source_verified` → `deduplicated` → `needs_review` or `qualified` / `rejected`. Keep brand, branch/location, and contact as distinct entities; do not create duplicate brand leads for every branch or treat a branch record as a separate company without evidence.
+
+Every material business claim must carry a source URL, checked date, evidence note, and confidence. Prefer official restaurant websites and verified public business pages. Mark unknown fields `UNKNOWN`; missing data is not zero. Record rejection/hold reasons and stale-source status.
+
+Qualification must assess target-area fit (East Cairo, Fifth Settlement, Rehab, and Madinaty), business/category fit, evidence of active operations, relevant end-of-day surplus-offer potential, public professional contact route, and any unresolved Loqta readiness dependency. A high score cannot override a hard blocker or weak source evidence.
+
+## Reporting and automation claims
+
+Reports must distinguish discovered records, source-verified records, qualified brands, branch records, duplicates removed, incomplete records, drafts awaiting review, and outcomes supported by evidence. State the reporting period and denominator for rates. Use `DATA GAP` / `UNKNOWN` when records or metrics are unavailable; do not present absent data as a measured zero.
+
+The target of 15–20 researched leads per day is an operating target, not proof of achieved output. Claim automated discovery only after the actual workflow, source integration, deduplication, and output have been tested and a run artifact is available. CSV input processing alone is not automatic web discovery.
+
+## Approval and external-action boundary
+
+Research and internal report generation do not authorize outreach. Before any message, show the exact recipient, official channel, message version, offer terms, and timing, and obtain separate explicit approval. Do not send, publish, activate paid services, change production, or enable a sending integration under this roadmap alone.
