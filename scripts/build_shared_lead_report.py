@@ -23,7 +23,7 @@ def clean(value):
 
 def norm(value):
     value = clean(value).casefold()
-    value = re.sub(r"\\s+", " ", value)
+    value = re.sub(r"\s+", " ", value)
     return value.strip(" ,-/")
 
 def map_row(sector, row):
