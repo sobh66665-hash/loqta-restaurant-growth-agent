@@ -1,6 +1,13 @@
 name: Loqta Shared Lead Validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_shared_lead_report.py"
+      - "tests/**"
+      - "data/leads/**"
+      - ".github/workflows/shared-lead-validation.yml"
   pull_request:
     paths:
       - "scripts/build_shared_lead_report.py"
@@ -12,16 +19,135 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: loqta-shared-lead-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --disable-pip-version-check openpyxl
-      - run: python -m unittest discover -s tests -v
-      - run: python scripts/build_shared_lead_report.py
-      - name: Verify report exists
-        run: test -n "$(find reports -maxdepth 1 -type f -name '*.xlsx' -print -quit)"
+      - name: Install report dependency
+        run: python -m pip install --disable-pip-version-check openpyxl
+      - name: Run unit tests
+        id: tests
+        run: python -m unittest discover -s tests -v
+      - name: Build shared lead report
+        id: build
+        run: python scripts/build_shared_lead_report.py
+      - name: Verify report contents
+        id: verify
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from openpyxl import load_workbook
+          files = sorted(Path("reports").glob("loqta_shared_leads_*.xlsx"))
+          if not files:
+              raise SystemExit("No shared lead workbook was created")
+          wb = load_workbook(files[-1], read_only=True, data_only=True)
+          required = {"Summary", "All Leads", "Restaurant", "Fashion"}
+          missing = required.difference(wb.sheetnames)
+          if missing:
+              raise SystemExit(f"Missing workbook sheets: {sorted(missing)}")
+          summary = wb["Summary"]
+          if summary["B6"].value != "INPUT DATA ONLY — no autonomous web discovery":
+              raise SystemExit("Discovery status label is missing or incorrect")
+          if summary["B7"].value != "DRAFTS ONLY — no messages sent":
+              raise SystemExit("Outreach safety label is missing or incorrect")
+          wb.close()
+          print(f"Verified workbook: {files[-1]}")
+          PY
+      - name: Record execution result
+        id: record
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          report_files = sorted(Path("reports").glob("loqta_shared_leads_*.xlsx"))
+          report = report_files[-1] if report_files else None
+          source_paths = [Path("data/leads/restaurant.csv"), Path("data/leads/fashion.csv")]
+          source_hashes = {}
+          row_counts = {}
+          for source in source_paths:
+              if source.is_file():
+                  source_hashes[str(source)] = hashlib.sha256(source.read_bytes()).hexdigest()
+                  with source.open("r", encoding="utf-8-sig", newline="") as handle:
+                      row_counts[str(source)] = max(sum(1 for _ in csv.DictReader(handle)), 0)
+          report_hash = hashlib.sha256(report.read_bytes()).hexdigest() if report else None
+          tests = os.environ.get("TEST_OUTCOME", "unknown")
+          build = os.environ.get("BUILD_OUTCOME", "unknown")
+          verify = os.environ.get("VERIFY_OUTCOME", "unknown")
+          status = "COMPLETED" if tests == build == verify == "success" and report else "FAILED"
+          record = {
+              "schema_version": 1,
+              "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
+              "status": status,
+              "steps": {"tests": tests, "build": build, "verify": verify},
+              "input_row_counts_including_only_data_rows": row_counts,
+              "input_sha256": source_hashes,
+              "report_file": str(report) if report else None,
+              "report_sha256": report_hash,
+              "autonomous_web_discovery": False,
+              "outreach_sent": False,
+              "github": {
+                  "workflow": os.environ.get("GITHUB_WORKFLOW"),
+                  "run_id": os.environ.get("RUN_ID"),
+                  "run_number": os.environ.get("RUN_NUMBER"),
+                  "run_attempt": os.environ.get("RUN_ATTEMPT"),
+                  "event": os.environ.get("EVENT_NAME"),
+                  "actor": os.environ.get("ACTOR"),
+                  "commit_sha": os.environ.get("COMMIT_SHA"),
+                  "ref": os.environ.get("REF_NAME")
+              }
+          }
+          log_dir = Path("reports/run-logs")
+          log_dir.mkdir(parents=True, exist_ok=True)
+          log_path = log_dir / f"run-{os.environ.get('RUN_ID','unknown')}-attempt-{os.environ.get('RUN_ATTEMPT','1')}.json"
+          log_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as handle:
+                  handle.write(f"## Loqta shared lead processing: {status}\\n")
+                  handle.write(f"- Tests: {tests}; build: {build}; verify: {verify}\\n")
+                  handle.write(f"- Workbook: {report or 'not created'}\\n")
+                  handle.write("- Autonomous discovery: **No**\\n- Outreach sent: **No**\\n")
+          print(f"Execution record: {log_path}")
+          print(f"Execution status: {status}")
+          PY
+      - name: Upload shared lead workbook
+        if: steps.verify.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: loqta-shared-leads-${{ github.run_number }}
+          path: reports/loqta_shared_leads_*.xlsx
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload execution log
+        if: always() && steps.record.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: loqta-shared-lead-run-log-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: reports/run-logs/*.json
+          if-no-files-found: error
+          retention-days: 90
