@@ -7,9 +7,10 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 ROOT = Path(__file__).resolve().parents[1]
+# This repository currently serves Loqta Main only. Fashion / Loqta Modah
+# source data is retained in the repository but intentionally excluded.
 INPUTS = {
     "restaurant": ROOT / "data" / "leads" / "restaurant.csv",
-    "fashion": ROOT / "data" / "leads" / "fashion.csv",
 }
 OUT = ROOT / "reports"
 COMMON_FIELDS = [
@@ -18,13 +19,16 @@ COMMON_FIELDS = [
     "source_url", "source_checked_at", "verification_status", "notes",
 ]
 
+
 def clean(value):
     return (value or "").strip()
 
+
 def norm(value):
     value = clean(value).casefold()
-    value = re.sub(r"\s+", " ", value)
+    value = re.sub(r"\\s+", " ", value)
     return value.strip(" ,-/")
+
 
 def map_row(sector, row):
     if sector == "fashion":
@@ -47,6 +51,7 @@ def map_row(sector, row):
         }
     return {field: clean(row.get(field)) for field in COMMON_FIELDS}
 
+
 def load_sector(sector, path):
     if not path.exists():
         return []
@@ -57,7 +62,6 @@ def load_sector(sector, path):
     for row in rows:
         if not row["business_name"] and not row["branch_name"]:
             continue
-        # Dedupe only within a sector; shared chain contacts never collapse branches.
         key = (
             sector,
             norm(row["business_name"] or row["branch_name"]),
@@ -75,6 +79,7 @@ def load_sector(sector, path):
             unique.append(row)
     return unique
 
+
 def style(ws):
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
@@ -90,6 +95,7 @@ def style(ws):
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
 
+
 def main():
     rows = []
     counts = {}
@@ -98,14 +104,13 @@ def main():
         counts[sector] = len(sector_rows)
         rows.extend(sector_rows)
     OUT.mkdir(parents=True, exist_ok=True)
-    output = OUT / f"loqta_shared_leads_{date.today().isoformat()}.xlsx"
+    output = OUT / f"loqta_main_restaurant_leads_{date.today().isoformat()}.xlsx"
     wb = Workbook()
     summary = wb.active
     summary.title = "Summary"
     summary.append(["Metric", "Value"])
     summary.append(["Report date", date.today().isoformat()])
     summary.append(["Restaurant records", counts.get("restaurant", 0)])
-    summary.append(["Fashion records", counts.get("fashion", 0)])
     summary.append(["Total unique records", len(rows)])
     summary.append(["Discovery status", "INPUT DATA ONLY — no autonomous web discovery"])
     summary.append(["Outreach status", "DRAFTS ONLY — no messages sent"])
@@ -113,19 +118,17 @@ def main():
     sheet.append(COMMON_FIELDS)
     for row in rows:
         sheet.append([row.get(field, "") for field in COMMON_FIELDS])
-    for sector in ("restaurant", "fashion"):
-        sector_sheet = wb.create_sheet(sector.title())
-        sector_sheet.append(COMMON_FIELDS)
-        for row in rows:
-            if row["sector"] == sector:
-                sector_sheet.append([row.get(field, "") for field in COMMON_FIELDS])
-        style(sector_sheet)
-    style(summary)
-    style(sheet)
+    restaurant_sheet = wb.create_sheet("Restaurant")
+    restaurant_sheet.append(COMMON_FIELDS)
+    for row in rows:
+        restaurant_sheet.append([row.get(field, "") for field in COMMON_FIELDS])
+    for ws in (summary, sheet, restaurant_sheet):
+        style(ws)
     wb.save(output)
     print(f"Created {output}")
-    print(f"Restaurant: {counts.get('restaurant', 0)} | Fashion: {counts.get('fashion', 0)} | Total: {len(rows)}")
+    print(f"Restaurant: {counts.get('restaurant', 0)} | Total: {len(rows)}")
     print("No web discovery, verification, outreach, or external upload was performed.")
+
 
 if __name__ == "__main__":
     main()
