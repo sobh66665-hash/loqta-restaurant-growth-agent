@@ -1,9 +1,13 @@
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.build_shared_lead_report import load_sector
+from scripts.build_shared_lead_report import INPUTS, load_sector
+
 
 class SharedLeadReportTests(unittest.TestCase):
+    def test_report_inputs_are_loqta_main_restaurants_only(self):
+        self.assertEqual(set(INPUTS), {"restaurant"})
+
     def test_deduplicates_same_branch_within_sector(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fashion.csv"
@@ -36,6 +40,7 @@ class SharedLeadReportTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(len(load_sector("fashion", path)), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
