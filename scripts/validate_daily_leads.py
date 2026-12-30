@@ -9,7 +9,7 @@ RECORD_START = re.compile(r"^###\s+(LQ-\d{8}-\d{3})\s+—\s+.+$", re.MULTILINE)
 FIELD_PATTERNS = {
     "Category": re.compile(r"^[-*]\s*Category:\s*(.+?)\s*$", re.MULTILINE | re.IGNORECASE),
     "Branch/area": re.compile(r"^[-*]\s*Branch/area:\s*(.+?)\s*$", re.MULTILINE | re.IGNORECASE),
-    "Source URL": re.compile(r"^[-*]\s*(?:Official source|Official/source URLs?|Official/public brand profile|Sources?):\s*(https://\S+)(?:\s+.*)?$", re.MULTILINE | re.IGNORECASE),
+    "Source URL": re.compile(r"^[-*]\s*(?:Official source|Official/source URLs?|Official/public brand profile|Official/public profile URLs?|Public profile URLs?|Public brand profile|Source URLs?|Sources?):\s*(https://\S+)(?:\s+.*)?$", re.MULTILINE | re.IGNORECASE),
     "Verification date": re.compile(r"^[-*]\s*Verification date:\s*(\d{4}-\d{2}-\d{2})\.?\s*$", re.MULTILINE | re.IGNORECASE),
     "Status": re.compile(r"^[-*]\s*Status:\s*(Needs verification|Hold — .+?)\.?\s*$", re.MULTILINE | re.IGNORECASE),
     "Contacted?": re.compile(r"^[-*]\s*Contacted\?:\s*(No)\.?\s*$", re.MULTILINE | re.IGNORECASE),
