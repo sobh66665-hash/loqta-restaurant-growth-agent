@@ -23,6 +23,6 @@ jobs:
           python-version: "3.12"
       - name: Send fixed test email to founder
         env:
-          GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: python scripts/send_agent_email_test.py
