@@ -1,0 +1,51 @@
+name: Loqta Agent Gmail Delivery Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-test-email:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Send test email from the Loqta agent
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST_RECIPIENT: Sobh66665@yahoo.com
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          from email.message import EmailMessage
+
+          sender = os.environ.get("GMAIL_ADDRESS", "").strip()
+          app_password = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "")
+          recipient = os.environ["TEST_RECIPIENT"]
+
+          if not sender or not app_password:
+              raise SystemExit(
+                  "Missing GMAIL_ADDRESS or GMAIL_APP_PASSWORD repository secret."
+              )
+          if sender.lower() != "sobh66665@gmail.com":
+              raise SystemExit("GMAIL_ADDRESS secret does not match the approved sender.")
+
+          message = EmailMessage()
+          message["From"] = sender
+          message["To"] = recipient
+          message["Subject"] = "Loqta Agent — Gmail delivery test"
+          message.set_content(
+              "This is a delivery test sent by the Loqta GitHub Actions agent workflow.\n"
+              "The message was sent through the configured Gmail SMTP connection.\n"
+              "No customer outreach was performed."
+          )
+
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+              smtp.login(sender, app_password)
+              smtp.send_message(message)
+
+          print(f"Test email successfully submitted to Gmail for {recipient}.")
+          PY
