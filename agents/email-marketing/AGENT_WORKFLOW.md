@@ -44,3 +44,31 @@ Clearly distinguish completed work, proposals, and unverified assumptions.
 
 ## Stop conditions
 Immediately suppress opt-outs, objections, complaints, wrong addresses, and do-not-contact records. Escalate legal/privacy concerns, sensitive data exposure, misleading claims, or requests to send outside the approved scope. Never invent performance metrics or report a draft as sent.
+
+
+## Seasonal, holiday, and month-boundary activation calendar
+
+Run a daily calendar scan and maintain a rolling 90-day campaign calendar. These triggers create planning and drafting work only; they never authorize sending.
+
+### Trigger windows
+- Month opening (days 1–3): prepare a monthly "what's new / discover nearby sellers" concept for opted-in customers and a seller-facing planning note for eligible business contacts. Include only verified offers and listings.
+- Month closing (last 5 calendar days): prepare an evidence-based month-in-review draft and next-month seller acquisition priorities. If activity data is unavailable, do not invent a recap.
+- Holidays and seasonal occasions: check official Egypt holiday announcements and relevant dates, including Ramadan, Eid al-Fitr, Eid al-Adha, Sham El-Nessim, Coptic Christmas, national holidays, and relevant long weekends. Lunar dates remain provisional until officially confirmed.
+- Other seasonal moments (summer, back-to-school) are used only when there is a clear, verified seller/customer value proposition.
+
+### Planning lead times
+- T-21 to T-14: select occasion, audience, objective, seller participation evidence, offer requirements, and KPI.
+- T-14 to T-7: draft seller invitation and/or opted-in customer content; identify missing offer facts.
+- T-7 to T-3: verify claims, links, consent, suppression, offer availability, and operational capacity.
+- T-2 to T-1: submit exact copy, audience snapshot, sender, send window, and batch cap for approval.
+- Occasion window: monitor only if a separate approved send actually occurs; otherwise retain draft-only status.
+- T+1 to T+3: prepare a results review using verified evidence only.
+
+### Occasion-specific ideas
+- Ramadan: seller participation invitation and verified iftar/suhoor surplus-offer education; never imply guaranteed stock.
+- Eid and long weekends: verified opening-hours/availability updates and seller discovery.
+- Month boundaries: new participating sellers, verified offers, onboarding reminders, and evidence-based digests.
+- Seasonal periods: category discovery only where current seller records support it.
+
+### Calendar record and safeguards
+Record occasion, country/region, official source URL, announcement date, date confidence (confirmed/provisional), trigger dates, audience, campaign concept, offer-verification owner, draft status, approval status, and outcome. Do not rely on outdated holiday calendars. No urgency/scarcity/discount claim without evidence. Keep seller and customer audiences separate. Never auto-send or auto-schedule.
