@@ -88,3 +88,7 @@ This repository now also contains the shared, **research-data processing layer**
 - `docs/SHARED_SEARCH_ENGINE.md` — operating boundaries and field mapping.
 
 **Important:** This is a shared data-processing and reporting engine, not an autonomous web-discovery service. It does not verify that a business has surplus food, does not contact businesses, and does not send messages. Records retain their source and checked date; unknown fields remain blank. The fashion source repository remains unchanged as a rollback/reference copy.
+
+
+## Email marketing module
+- [Email Marketing Operating System](docs/email-marketing/EMAIL_MARKETING_OPERATING_SYSTEM.md) — seller acquisition, seller nurture, consent-based customer email, approval gates, suppression, and campaign KPIs. Draft-only; no campaign sender is connected.
