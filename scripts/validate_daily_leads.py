@@ -11,8 +11,8 @@ FIELD_PATTERNS = {
     "Branch/area": re.compile(r"^[-*]\\s*Branch/area:\\s*(.+?)\\s*$", re.MULTILINE | re.IGNORECASE),
     "Official source": re.compile(r"^[-*]\\s*Official source:\\s*(https://\\S+)\\s*$", re.MULTILINE | re.IGNORECASE),
     "Verification date": re.compile(r"^[-*]\\s*Verification date:\\s*(\\d{4}-\\d{2}-\\d{2})\\.?\\s*$", re.MULTILINE | re.IGNORECASE),
-    "Status": re.compile(r"^[-*]\\s*Status:\\s*(Needs verification)\\s*$", re.MULTILINE | re.IGNORECASE),
-    "Contacted?": re.compile(r"^[-*]\\s*Contacted\\?:\\s*(No)\\s*$", re.MULTILINE | re.IGNORECASE),
+    "Status": re.compile(r"^[-*]\\s*Status:\\s*(Needs verification)\\.?\\s*$", re.MULTILINE | re.IGNORECASE),
+    "Contacted?": re.compile(r"^[-*]\\s*Contacted\\?:\\s*(No)\\.?\\s*$", re.MULTILINE | re.IGNORECASE),
 }
 
 
