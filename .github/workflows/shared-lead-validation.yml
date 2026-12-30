@@ -39,30 +39,32 @@ jobs:
       - name: Run unit tests
         id: tests
         run: python -m unittest discover -s tests -v
-      - name: Build shared lead report
+      - name: Build Loqta Main restaurant report
         id: build
         run: python scripts/build_shared_lead_report.py
-      - name: Verify report contents
+      - name: Verify report contents and usable restaurant input
         id: verify
         run: |
           python - <<'PY'
           from pathlib import Path
           from openpyxl import load_workbook
-          files = sorted(Path("reports").glob("loqta_shared_leads_*.xlsx"))
+          files = sorted(Path("reports").glob("loqta_main_restaurant_leads_*.xlsx"))
           if not files:
-              raise SystemExit("No shared lead workbook was created")
+              raise SystemExit("No Loqta Main restaurant workbook was created")
           wb = load_workbook(files[-1], read_only=True, data_only=True)
-          required = {"Summary", "All Leads", "Restaurant", "Fashion"}
-          missing = required.difference(wb.sheetnames)
-          if missing:
-              raise SystemExit(f"Missing workbook sheets: {sorted(missing)}")
+          required = {"Summary", "All Leads", "Restaurant"}
+          if set(wb.sheetnames) != required:
+              raise SystemExit(f"Unexpected workbook sheets: {wb.sheetnames}")
           summary = wb["Summary"]
-          if summary["B6"].value != "INPUT DATA ONLY — no autonomous web discovery":
+          if summary["B5"].value != "INPUT DATA ONLY — no autonomous web discovery":
               raise SystemExit("Discovery status label is missing or incorrect")
-          if summary["B7"].value != "DRAFTS ONLY — no messages sent":
+          if summary["B6"].value != "DRAFTS ONLY — no messages sent":
               raise SystemExit("Outreach safety label is missing or incorrect")
+          restaurant_count = summary["B3"].value
+          if not isinstance(restaurant_count, int) or restaurant_count <= 0:
+              raise SystemExit("No restaurant lead records: report is not ready for use")
           wb.close()
-          print(f"Verified workbook: {files[-1]}")
+          print(f"Verified workbook: {files[-1]} ({restaurant_count} restaurant records)")
           PY
       - name: Record execution result
         id: record
@@ -84,16 +86,14 @@ jobs:
           from datetime import datetime, timezone
           from pathlib import Path
 
-          report_files = sorted(Path("reports").glob("loqta_shared_leads_*.xlsx"))
+          report_files = sorted(Path("reports").glob("loqta_main_restaurant_leads_*.xlsx"))
           report = report_files[-1] if report_files else None
-          source_paths = [Path("data/leads/restaurant.csv"), Path("data/leads/fashion.csv")]
-          source_hashes = {}
-          row_counts = {}
-          for source in source_paths:
-              if source.is_file():
-                  source_hashes[str(source)] = hashlib.sha256(source.read_bytes()).hexdigest()
-                  with source.open("r", encoding="utf-8-sig", newline="") as handle:
-                      row_counts[str(source)] = max(sum(1 for _ in csv.DictReader(handle)), 0)
+          source = Path("data/leads/restaurant.csv")
+          source_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None
+          row_count = 0
+          if source.is_file():
+              with source.open("r", encoding="utf-8-sig", newline="") as handle:
+                  row_count = max(sum(1 for _ in csv.DictReader(handle)), 0)
           report_hash = hashlib.sha256(report.read_bytes()).hexdigest() if report else None
           tests = os.environ.get("TEST_OUTCOME", "unknown")
           build = os.environ.get("BUILD_OUTCOME", "unknown")
@@ -104,8 +104,8 @@ jobs:
               "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
               "status": status,
               "steps": {"tests": tests, "build": build, "verify": verify},
-              "input_row_counts_including_only_data_rows": row_counts,
-              "input_sha256": source_hashes,
+              "restaurant_input_rows": row_count,
+              "restaurant_input_sha256": source_hash,
               "report_file": str(report) if report else None,
               "report_sha256": report_hash,
               "autonomous_web_discovery": False,
@@ -128,26 +128,27 @@ jobs:
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a", encoding="utf-8") as handle:
-                  handle.write(f"## Loqta shared lead processing: {status}\n")
+                  handle.write(f"## Loqta Main restaurant lead processing: {status}\n")
                   handle.write(f"- Tests: {tests}; build: {build}; verify: {verify}\n")
+                  handle.write(f"- Restaurant input rows: {row_count}\n")
                   handle.write(f"- Workbook: {report or 'not created'}\n")
                   handle.write("- Autonomous discovery: **No**\n- Outreach sent: **No**\n")
           print(f"Execution record: {log_path}")
           print(f"Execution status: {status}")
           PY
-      - name: Upload shared lead workbook
+      - name: Upload Loqta Main restaurant workbook
         if: steps.verify.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: loqta-shared-leads-${{ github.run_number }}
-          path: reports/loqta_shared_leads_*.xlsx
+          name: loqta-main-restaurant-leads-${{ github.run_number }}
+          path: reports/loqta_main_restaurant_leads_*.xlsx
           if-no-files-found: error
           retention-days: 30
       - name: Upload execution log
         if: always() && steps.record.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: loqta-shared-lead-run-log-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          name: loqta-main-restaurant-run-log-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: reports/run-logs/*.json
           if-no-files-found: error
           retention-days: 90
