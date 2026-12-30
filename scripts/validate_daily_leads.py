@@ -46,7 +46,7 @@ def validate_daily_lead_files(paths: list[Path]) -> list[str]:
                     errors.append(f"{location}: missing or invalid {field}")
                     continue
                 value = value_match.group(1).strip()
-                if field == "Official source":
+                if field == "Source URL":
                     parsed = urlparse(value)
                     if parsed.scheme != "https" or not parsed.netloc:
                         errors.append(f"{location}: Official source must be an HTTPS URL")
