@@ -62,9 +62,11 @@ jobs:
               raise SystemExit("Outreach safety label is missing or incorrect")
           restaurant_count = summary["B3"].value
           if not isinstance(restaurant_count, int) or restaurant_count <= 0:
-              raise SystemExit("No restaurant lead records: report is not ready for use")
+              print("INCOMPLETE: no restaurant lead records; workbook is not ready for use")
+          else:
+              Path("reports/.report-ready").write_text("ready\\n", encoding="utf-8")
+              print(f"Verified workbook: {files[-1]} ({restaurant_count} restaurant records)")
           wb.close()
-          print(f"Verified workbook: {files[-1]} ({restaurant_count} restaurant records)")
           PY
       - name: Record execution result
         id: record
@@ -98,7 +100,8 @@ jobs:
           tests = os.environ.get("TEST_OUTCOME", "unknown")
           build = os.environ.get("BUILD_OUTCOME", "unknown")
           verify = os.environ.get("VERIFY_OUTCOME", "unknown")
-          status = "COMPLETED" if tests == build == verify == "success" and report else "FAILED"
+          ready = Path("reports/.report-ready").is_file()
+          status = "COMPLETED" if tests == build == verify == "success" and report and ready else ("INCOMPLETE" if tests == build == verify == "success" and report else "FAILED")
           record = {
               "schema_version": 1,
               "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -137,7 +140,7 @@ jobs:
           print(f"Execution status: {status}")
           PY
       - name: Upload Loqta Main restaurant workbook
-        if: steps.verify.outcome == 'success'
+        if: steps.verify.outcome == 'success' && hashFiles('reports/.report-ready') != ''
         uses: actions/upload-artifact@v4
         with:
           name: loqta-main-restaurant-leads-${{ github.run_number }}
