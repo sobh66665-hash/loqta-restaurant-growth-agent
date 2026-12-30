@@ -6,7 +6,7 @@
 - [ ] Confirm target-area order and qualification criteria with the founder.
 - [ ] Decide how research results will be stored and reviewed.
 
-## Stage 2 — Research workflow (no sending)
+## Stage 2 — Loqta Main restaurant research workflow (no sending)
 - [ ] Identify candidate restaurant brands from public, reliable sources.
 - [ ] Separate brand/group records from branch records.
 - [ ] Verify official website, location coverage, and public professional contact routes.
@@ -15,7 +15,7 @@
 - [ ] Deduplicate brands, contacts, and branches.
 - [ ] Produce a reviewable shortlist by district and fit score.
 
-**Output:** a sourced lead list for founder review. No external messages sent.
+**Output:** a sourced restaurant lead list for Loqta Main founder review. No external messages sent.
 
 ## Stage 3 — Draft and approval queue
 - [ ] Generate a draft tailored to the verified business context.
@@ -34,37 +34,25 @@
 - [ ] Review results before increasing the batch size.
 
 ## Stage 5 — Measurement and iteration
-Track:
-- Leads researched
-- Leads with verified source coverage
-- Qualified leads by district and business type
-- Drafts awaiting approval
-- Approval / rejection rate
-- Replies and positive-interest conversations
-- Meetings or pilot discussions booked
-- Opt-outs and complaints
-- Time spent per qualified lead
+Track researched restaurants, source-verified brands, qualified leads by district/category, drafts awaiting approval, reply/interest rates with denominators, meetings/pilot discussions, opt-outs, and time per qualified lead.
 
 Do not optimize for message volume alone. Quality, relevance, truthful claims, and respectful contact matter.
 
 ## Technical boundary
 This repository documents the workflow; it does not itself create a running AI agent or connect to a sending channel. Any later automation needs explicit tool access, testing, monitoring, and a separate approval gate.
 
-
 ## Data quality and qualification gates
+Use lifecycle states: `discovered` → `source_verified` → `deduplicated` → `needs_review` or `qualified` / `rejected`. Keep brand, branch/location, and contact as distinct entities. Every material claim needs a source URL, checked date, evidence note, and confidence. Mark unknown fields `UNKNOWN`; missing data is not zero.
 
-Use a consistent lifecycle for each record: `discovered` → `source_verified` → `deduplicated` → `needs_review` or `qualified` / `rejected`. Keep brand, branch/location, and contact as distinct entities; do not create duplicate brand leads for every branch or treat a branch record as a separate company without evidence.
+Qualification must assess East Cairo, Fifth Settlement, Rehab and Madinaty fit, restaurant/category fit, active operations, plausible surplus-offer potential, public business contact route, and unresolved Loqta readiness dependencies.
 
-Every material business claim must carry a source URL, checked date, evidence note, and confidence. Prefer official restaurant websites and verified public business pages. Mark unknown fields `UNKNOWN`; missing data is not zero. Record rejection/hold reasons and stale-source status.
+Reports must distinguish discovered records, source-verified records, qualified brands, branch records, duplicates, incomplete records, drafts, and evidenced outcomes. CSV processing alone is not autonomous web discovery.
 
-Qualification must assess target-area fit (East Cairo, Fifth Settlement, Rehab, and Madinaty), business/category fit, evidence of active operations, relevant end-of-day surplus-offer potential, public professional contact route, and any unresolved Loqta readiness dependency. A high score cannot override a hard blocker or weak source evidence.
-
-## Reporting and automation claims
-
-Reports must distinguish discovered records, source-verified records, qualified brands, branch records, duplicates removed, incomplete records, drafts awaiting review, and outcomes supported by evidence. State the reporting period and denominator for rates. Use `DATA GAP` / `UNKNOWN` when records or metrics are unavailable; do not present absent data as a measured zero.
-
-The target of 15–20 researched leads per day is an operating target, not proof of achieved output. Claim automated discovery only after the actual workflow, source integration, deduplication, and output have been tested and a run artifact is available. CSV input processing alone is not automatic web discovery.
-
-## Approval and external-action boundary
-
-Research and internal report generation do not authorize outreach. Before any message, show the exact recipient, official channel, message version, offer terms, and timing, and obtain separate explicit approval. Do not send, publish, activate paid services, change production, or enable a sending integration under this roadmap alone.
+## Portfolio scope separation — 2026-12-30
+- [x] This report pipeline now reads only `data/leads/restaurant.csv` for Loqta Main.
+- [x] The fashion dataset remains untouched in the repository but is excluded from Loqta Main reports; it belongs to the separate Loqta Modah scope and is not processed here.
+- [x] Workbook naming, sheets, workflow artifact names, and execution logs are Loqta Main restaurant-specific.
+- [x] CI now fails verification if the restaurant dataset has zero usable records, instead of recording a successful empty lead report.
+- [ ] Populate restaurant leads with sourced, verified public business information; no leads were invented or generated by this change.
+- [ ] Run hosted CI and review the first non-empty restaurant report.
+- [ ] Autonomous discovery, outreach, sending, and paid integrations remain disabled / not implemented.
