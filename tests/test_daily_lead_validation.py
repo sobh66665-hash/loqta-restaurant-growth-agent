@@ -47,7 +47,7 @@ class DailyLeadValidationTests(unittest.TestCase):
     def test_rejects_missing_required_field(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "2026-12-30.md"
-            path.write_text(record().replace("- Branch/area: Fifth Settlement, New Cairo.\\n", ""), encoding="utf-8")
+            path.write_text(record().replace("- Branch/area: Fifth Settlement, New Cairo.\n", ""), encoding="utf-8")
             errors = validate_daily_lead_files([path])
             self.assertTrue(any("Branch/area" in error for error in errors))
 
@@ -78,7 +78,7 @@ class DailyLeadValidationTests(unittest.TestCase):
     def test_ignores_legacy_archive_layout(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "2026-10-14.md"
-            path.write_text("1. **LQ-20261014-001 — Legacy record** | Category | area\\n", encoding="utf-8")
+            path.write_text("1. **LQ-20261014-001 — Legacy record** | Category | area\n", encoding="utf-8")
             self.assertEqual(validate_daily_lead_files([path]), [])
             self.assertEqual(count_structured_records([path]), 0)
 
@@ -87,7 +87,7 @@ class DailyLeadValidationTests(unittest.TestCase):
             structured = Path(tmp) / "2026-12-30.md"
             legacy = Path(tmp) / "2026-10-14.md"
             structured.write_text(record(), encoding="utf-8")
-            legacy.write_text("1. **LQ-20261014-001 — Legacy record** | Category | area\\n", encoding="utf-8")
+            legacy.write_text("1. **LQ-20261014-001 — Legacy record** | Category | area\n", encoding="utf-8")
             self.assertEqual(count_structured_records([structured, legacy]), 1)
 
 
