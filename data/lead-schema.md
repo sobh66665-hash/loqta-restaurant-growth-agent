@@ -41,3 +41,8 @@ Use one record per **business brand or restaurant group** and separate branch re
 5. Strong fit and a verified, practical pilot path
 
 The score is a prioritization aid, not proof that the business wants to participate.
+## Duplicate resolution
+- A branch may appear only once as an active candidate for the same brand, branch label and area.
+- When a confirmed duplicate is found, retain the original evidence record; do not delete history.
+- Mark the later duplicate `Status: Hold — duplicate of LQ-YYYYMMDD-NNN` and add `Duplicate of: LQ-YYYYMMDD-NNN` pointing to the canonical record.
+- A held duplicate is not a new lead, must not be promoted or contacted, and is accepted by the validator only when the reference matches the first canonical record.
