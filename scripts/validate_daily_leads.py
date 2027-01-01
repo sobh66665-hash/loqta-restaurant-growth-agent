@@ -75,7 +75,7 @@ def validate_daily_lead_files(paths: list[Path]) -> list[str]:
             )
             if branch_key in seen_branches:
                 first_path, first_id = seen_branches[branch_key]
-                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\s*$", block, re.M)
+                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\.?\s*$", block, re.M)
                 status_match = FIELD_PATTERNS["Status"].search(block)
                 resolved_duplicate = (
                     duplicate_ref is not None
@@ -89,7 +89,7 @@ def validate_daily_lead_files(paths: list[Path]) -> list[str]:
                 seen_branches[branch_key] = (path, lead_id)
             status_match = FIELD_PATTERNS["Status"].search(block)
             if status_match and status_match.group(1).lower().startswith("hold — duplicate of"):
-                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\s*$", block, re.M)
+                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\.?\s*$", block, re.M)
                 if duplicate_ref is None:
                     errors.append(f"{location}: Hold duplicate status requires a Duplicate of field")
 
