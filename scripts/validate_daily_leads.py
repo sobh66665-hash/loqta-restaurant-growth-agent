@@ -75,7 +75,7 @@ def validate_daily_lead_files(paths: list[Path]) -> list[str]:
             )
             if branch_key in seen_branches:
                 first_path, first_id = seen_branches[branch_key]
-                duplicate_ref = re.search(r"^- Duplicate of:\\s*(LQ-\\d{8}-\\d{3})\\s*$", block, re.M)
+                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\s*$", block, re.M)
                 status_match = FIELD_PATTERNS["Status"].search(block)
                 resolved_duplicate = (
                     duplicate_ref is not None
