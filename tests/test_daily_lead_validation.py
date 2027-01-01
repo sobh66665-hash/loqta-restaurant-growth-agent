@@ -56,9 +56,9 @@ class DailyLeadValidationTests(unittest.TestCase):
 
     def test_accepts_explicitly_held_duplicate_branch(self):
         with tempfile.TemporaryDirectory() as tmp:
-            first = Path(tmp) / "2026-12-30.md"
+            first = Path(tmp) / "2026-12-30-a.md"
             first.write_text(record(lead_id="LQ-20261230-001"), encoding="utf-8")
-            second = Path(tmp) / "2026-12-30-part2.md"
+            second = Path(tmp) / "2026-12-30-z.md"
             second.write_text(record(lead_id="LQ-20261230-002", status="Hold — duplicate of LQ-20261230-001", duplicate_of="LQ-20261230-001"), encoding="utf-8")
             self.assertEqual(validate_daily_lead_files([first, second]), [])
 
