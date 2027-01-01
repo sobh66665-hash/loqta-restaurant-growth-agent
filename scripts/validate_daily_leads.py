@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-RECORD_START = re.compile(r"^###\s+(LQ-\d{8}-\d{3})\s+—\s+.+$", re.MULTILINE)
+RECORD_START = re.compile(r"^###\s+(LQ-\d{8}-\d{3})\s+—\s+(.+)$", re.MULTILINE)
 FIELD_PATTERNS = {
     "Category": re.compile(r"^[-*]\s*Category:\s*(.+?)\s*$", re.MULTILINE | re.IGNORECASE),
     "Branch/area": re.compile(r"^[-*]\s*Branch/area:\s*(.+?)\s*$", re.MULTILINE | re.IGNORECASE),
@@ -32,6 +32,7 @@ def validate_daily_lead_files(paths: list[Path]) -> list[str]:
     """Return human-readable validation errors for structured LQ lead records."""
     errors: list[str] = []
     seen_ids: dict[str, Path] = {}
+    seen_branches: dict[tuple[str, str, str], tuple[Path, str]] = {}
 
     for path in sorted(paths):
         content = path.read_text(encoding="utf-8")
@@ -58,6 +59,39 @@ def validate_daily_lead_files(paths: list[Path]) -> list[str]:
                 errors.append(f"{location}: duplicate ID (first seen in {seen_ids[lead_id]})")
             else:
                 seen_ids[lead_id] = path
+
+            identity = match.group(2).strip()
+            if " — " in identity:
+                business_name, branch_name = identity.rsplit(" — ", 1)
+            else:
+                business_name, branch_name = identity, ""
+            area_match = FIELD_PATTERNS["Branch/area"].search(block)
+            area = area_match.group(1).strip() if area_match else ""
+            branch_name = branch_name or area
+            branch_key = (
+                re.sub(r"\s+", " ", business_name.casefold()).strip(" ,- /"),
+                re.sub(r"\s+", " ", branch_name.casefold()).strip(" ,- /"),
+                re.sub(r"\s+", " ", area.casefold()).strip(" ,- /"),
+            )
+            if branch_key in seen_branches:
+                first_path, first_id = seen_branches[branch_key]
+                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\.?\s*$", block, re.M)
+                status_match = FIELD_PATTERNS["Status"].search(block)
+                resolved_duplicate = (
+                    duplicate_ref is not None
+                    and duplicate_ref.group(1) == first_id
+                    and status_match is not None
+                    and status_match.group(1).lower().startswith("hold — duplicate of")
+                )
+                if not resolved_duplicate:
+                    errors.append(f"{location}: duplicate business branch (first seen at {first_path}:{first_id}); explicit Hold + Duplicate of reference required")
+            else:
+                seen_branches[branch_key] = (path, lead_id)
+            status_match = FIELD_PATTERNS["Status"].search(block)
+            if status_match and status_match.group(1).lower().startswith("hold — duplicate of"):
+                duplicate_ref = re.search(r"^- Duplicate of:\s*(LQ-\d{8}-\d{3})\.?\s*$", block, re.M)
+                if duplicate_ref is None:
+                    errors.append(f"{location}: Hold duplicate status requires a Duplicate of field")
 
             id_date = f"{lead_id[3:7]}-{lead_id[7:9]}-{lead_id[9:11]}"
             try:

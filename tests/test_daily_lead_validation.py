@@ -5,13 +5,14 @@ from pathlib import Path
 from scripts.validate_daily_leads import count_structured_records, validate_daily_lead_files
 
 
-def record(lead_id="LQ-20261230-001", verification_date="2026-12-30", source_field="Official source"):
-    return f"""### {lead_id} — Example Restaurant
+def record(lead_id="LQ-20261230-001", verification_date="2026-12-30", source_field="Official source", identity="Example Restaurant — Fifth Settlement Branch", area="Fifth Settlement, New Cairo", status="Needs verification", duplicate_of=""):
+    return f"""### {lead_id} — {identity}
 - Category: Restaurant / prepared food.
-- Branch/area: Fifth Settlement, New Cairo.
+- Branch/area: {area}.
 - {source_field}: https://example.com/branches
 - Verification date: {verification_date}.
-- Status: Needs verification.
+- Status: {status}.
+{f"- Duplicate of: {duplicate_of}." if duplicate_of else ""}
 - Contacted?: No.
 """
 
@@ -43,6 +44,32 @@ class DailyLeadValidationTests(unittest.TestCase):
             second.write_text(record(), encoding="utf-8")
             errors = validate_daily_lead_files([first, second])
             self.assertTrue(any("duplicate ID" in error for error in errors))
+
+    def test_rejects_duplicate_business_branch_with_different_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "2026-12-30.md"
+            second = Path(tmp) / "2026-12-30-part2.md"
+            first.write_text(record(lead_id="LQ-20261230-001"), encoding="utf-8")
+            second.write_text(record(lead_id="LQ-20261230-002"), encoding="utf-8")
+            errors = validate_daily_lead_files([first, second])
+            self.assertTrue(any("duplicate business branch" in error for error in errors))
+
+    def test_accepts_explicitly_held_duplicate_branch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "2026-12-30-a.md"
+            first.write_text(record(lead_id="LQ-20261230-001"), encoding="utf-8")
+            second = Path(tmp) / "2026-12-30-z.md"
+            second.write_text(record(lead_id="LQ-20261230-002", status="Hold — duplicate of LQ-20261230-001", duplicate_of="LQ-20261230-001"), encoding="utf-8")
+            self.assertEqual(validate_daily_lead_files([first, second]), [])
+
+    def test_accepts_distinct_branches_of_same_brand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "2026-12-30.md"
+            first.write_text("\\n".join([
+                record(lead_id="LQ-20261230-001", identity="Example Restaurant — North 90", area="North 90, New Cairo"),
+                record(lead_id="LQ-20261230-002", identity="Example Restaurant — Rehab", area="Rehab, New Cairo"),
+            ]), encoding="utf-8")
+            self.assertEqual(validate_daily_lead_files([first]), [])
 
     def test_rejects_missing_required_field(self):
         with tempfile.TemporaryDirectory() as tmp:
