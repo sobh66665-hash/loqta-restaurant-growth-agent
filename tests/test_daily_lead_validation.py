@@ -5,7 +5,7 @@ from pathlib import Path
 from scripts.validate_daily_leads import count_structured_records, validate_daily_lead_files
 
 
-def record(lead_id="LQ-20261230-001", verification_date="2026-12-30", source_field="Official source", identity="Example Restaurant — Fifth Settlement Branch", area="Fifth Settlement, New Cairo"):
+def record(lead_id="LQ-20261230-001", verification_date="2026-12-30", source_field="Official source", identity="Example Restaurant — Fifth Settlement Branch", area="Fifth Settlement, New Cairo", status="Needs verification", duplicate_of=""):
     return f"""### {lead_id} — {identity}
 - Category: Restaurant / prepared food.
 - Branch/area: {area}.
@@ -52,6 +52,14 @@ class DailyLeadValidationTests(unittest.TestCase):
             second.write_text(record(lead_id="LQ-20261230-002"), encoding="utf-8")
             errors = validate_daily_lead_files([first, second])
             self.assertTrue(any("duplicate business branch" in error for error in errors))
+
+    def test_accepts_explicitly_held_duplicate_branch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "2026-12-30.md"
+            first.write_text(record(lead_id="LQ-20261230-001"), encoding="utf-8")
+            second = Path(tmp) / "2026-12-30-part2.md"
+            second.write_text(record(lead_id="LQ-20261230-002", status="Hold — duplicate of LQ-20261230-001", duplicate_of="LQ-20261230-001"), encoding="utf-8")
+            self.assertEqual(validate_daily_lead_files([first, second]), [])
 
     def test_accepts_distinct_branches_of_same_brand(self):
         with tempfile.TemporaryDirectory() as tmp:
