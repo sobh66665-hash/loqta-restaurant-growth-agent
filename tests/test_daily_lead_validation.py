@@ -11,7 +11,8 @@ def record(lead_id="LQ-20261230-001", verification_date="2026-12-30", source_fie
 - Branch/area: {area}.
 - {source_field}: https://example.com/branches
 - Verification date: {verification_date}.
-- Status: Needs verification.
+- Status: {status}.
+{f"- Duplicate of: {duplicate_of}." if duplicate_of else ""}
 - Contacted?: No.
 """
 
