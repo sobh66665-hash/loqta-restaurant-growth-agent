@@ -23,6 +23,11 @@ class DailyBatchGateTests(unittest.TestCase):
             path.write_text("\n".join(make_record(i) for i in range(1, 16)), encoding="utf-8")
             self.assertEqual(validate_batch(path, "2027-01-01"), [])
 
+    def test_current_committed_batch_passes_the_gate(self):
+        path = Path("data/daily-leads/2027-01-01.md")
+        self.assertTrue(path.is_file())
+        self.assertEqual(validate_batch(path, "2027-01-01"), [])
+
     def test_missing_batch_is_insufficient_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             errors = validate_batch(Path(tmp) / "missing.md", "2027-01-01")
