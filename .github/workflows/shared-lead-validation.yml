@@ -18,6 +18,8 @@ on:
       - "data/daily-leads/**"
       - "scripts/validate_daily_leads.py"
       - ".github/workflows/shared-lead-validation.yml"
+  schedule:
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +47,9 @@ jobs:
       - name: Run unit tests
         id: tests
         run: python -m unittest discover -s tests -v
+      - name: Enforce today's scheduled research batch
+        if: github.event_name == 'schedule'
+        run: python scripts/require_daily_batch.py
       - name: Build Loqta Main restaurant report
         id: build
         run: python scripts/build_shared_lead_report.py
